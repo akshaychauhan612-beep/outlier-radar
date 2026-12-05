@@ -1,0 +1,19 @@
+{
+  "lookback_days": 7,
+  "discovery_days": 4,
+  "small_creator_max_subs": 5000,
+  "discovery_min_views": 3000,
+  "store_min_score": 3,
+  "baseline_videos": 20,
+  "baseline_min_videos": 4,
+  "baseline_min_age_hours": 48,
+  "baseline_floor": 100,
+  "short_max_seconds": 180,
+  "max_searches_per_day": 30,
+  "discovery_region": "",
+  "instagram_api_version": "v24.0",
+  "instagram_media_per_account": 40,
+  "telegram_top_n": 8,
+  "dashboard_url": "",
+  "keep_days_of_history": 60
+}

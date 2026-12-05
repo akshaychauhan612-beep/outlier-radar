@@ -1,0 +1,48 @@
+# YouTube creators to watch every morning (Idea 1).
+# Paste any link: a channel (@handle), a video (watch?v=...), a Short, or a youtu.be link.
+# For a video link, the tracker follows it to that video's channel.
+# One link per line. Lines starting with # are ignored.
+
+https://www.youtube.com/watch?v=ufboGVIof_k
+https://www.youtube.com/watch?v=Vd46tl8finc
+https://www.youtube.com/watch?v=e5ExoaAJtxc
+https://www.youtube.com/watch?v=vEZlwfsB1Ag
+https://www.youtube.com/watch?v=DTGPI0VVr7Y
+https://www.youtube.com/watch?v=2f7qW3ICqIY
+https://www.youtube.com/watch?v=4absI6o4lk8
+https://www.youtube.com/watch?v=GHopTHNqcec
+https://www.youtube.com/@The_Zeven7/videos
+https://www.youtube.com/@aasil_khan_/videos
+https://www.youtube.com/@hasimfx1/videos
+https://www.youtube.com/watch?v=PnyXmrJH8xE
+https://www.youtube.com/@RoboNuggets/videos
+https://www.youtube.com/@BenAI92/videos
+https://www.youtube.com/watch?v=mrSslvR6aQw
+https://www.youtube.com/watch?v=HyzsruVF6rk
+https://www.youtube.com/watch?v=aD9X6Lc3dVk
+https://www.youtube.com/watch?v=yToGA169a-M
+https://www.youtube.com/@InsiderForce/shorts?sttick=0
+https://www.youtube.com/@Amine-Hn/videos
+https://www.youtube.com/watch?v=yBWN3Wm-yoM
+https://www.youtube.com/@MotionNations/videos
+https://www.youtube.com/@MattLoui/videos
+https://www.youtube.com/@AiSeekify/videos
+https://www.youtube.com/@ArvindzoneExtra/videos
+https://www.youtube.com/@thehonestaireviewer/videos
+https://www.youtube.com/@BeTheCutStudio
+https://www.youtube.com/@JeffSu/videos
+https://www.youtube.com/@patrickdang/videos
+https://www.youtube.com/@Bart_VFX/videos
+https://www.youtube.com/@sonujitechnical/videos
+https://www.youtube.com/@BuildersCentral/shorts
+https://www.youtube.com/@duncanrogoff/videos
+https://www.youtube.com/@AIwithYashika/shorts
+https://www.youtube.com/@WholesaleTed/videos
+https://www.youtube.com/@vivekmishrayt/videos
+https://www.youtube.com/@LeadGenMan/videos
+https://www.youtube.com/@kallawaymarketing/videos
+https://www.youtube.com/@TheNextSignal/videos
+https://www.youtube.com/@growwithaftab/videos
+https://www.youtube.com/@vaibhavsisinty/videos
+
+# Add links from your watch-later list below:

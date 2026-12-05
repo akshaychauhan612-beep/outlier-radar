@@ -1,0 +1,38 @@
+# Niche keywords for finding small creators who just blew up (Idea 2).
+# Picked from the channels you watch: AI automation, AI tools, video editing / VFX, creator business.
+# Each keyword uses one YouTube search per day; the daily cap is "max_searches_per_day" in settings.json.
+# Put the most important ones at the top: if the cap is reached, the bottom ones are skipped.
+
+# AI automation & agents
+n8n automation
+AI automation agency
+AI agents tutorial
+claude code
+make.com automation
+AI lead generation
+
+# AI tools (English + Hindi)
+new AI tools
+AI tools hindi
+AI se paise kaise kamaye
+chatgpt hindi
+AI video kaise banaye
+AI productivity tools
+
+# AI video & editing
+AI video generator
+AI video editing
+AI ugc ads
+faceless youtube channel AI
+AI thumbnail
+
+# Editing / motion / VFX
+after effects tutorial
+motion graphics tutorial
+VFX tutorial
+video editing tutorial
+premiere pro tutorial
+
+# Creator business
+content creation tips
+instagram reels growth
