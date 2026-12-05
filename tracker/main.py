@@ -37,14 +37,18 @@ def main(session=None, now=None) -> int:
             watch_ids = set(cache.values())  # channels you already follow aren't 'discoveries'
             ran_any = True
             manual = read_lines(CONFIG / "keywords.txt")
-            niche = Niche(docs) if docs else None
-            auto = niche.keywords(s.get("auto_keywords", 10), manual) if niche else []
+            niche = Niche(docs, manual) if docs else None
+            prev_bg = load_json(DATA / "cache" / "background.json", None)
+            auto = niche.keywords(s.get("auto_keywords", 10), manual, prev_bg) if niche else []
             stats["auto_keywords"] = auto
             kws = manual + auto
+            bg = youtube.popular_background(yt) if niche else None
             if kws:
-                items += youtube.run_discovery(yt, kws, watch_ids, s, now, errors, stats, niche=niche)
-            if niche:
+                items += youtube.run_discovery(yt, kws, watch_ids, s, now, errors, stats,
+                                               niche=niche, background=bg)
+            if niche and niche.weights:
                 stats["niche_terms"] = niche.top_terms(30)
+                save_json(DATA / "cache" / "background.json", niche.background())
                 disc = [i for i in items if i["source"] == "discovery"]
                 stats["off_topic_hidden"] = sum(1 for i in disc if i.get("on_topic") is False)
         except youtube.QuotaExceeded as e:

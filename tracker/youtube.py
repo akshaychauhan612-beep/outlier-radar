@@ -220,6 +220,27 @@ def to_item(v: dict, ch: dict, source: str, keyword: str | None = None) -> dict:
     }
 
 
+# ---------- background for the niche check ----------
+
+def popular_background(yt: YouTube, regions=("IN", "US"), pages=2) -> list[str]:
+    """Titles + tags of YouTube's most popular videos: a sample of 'any random video'."""
+    texts = []
+    for region in regions:
+        token = None
+        for _ in range(pages):
+            params = dict(part="snippet", chart="mostPopular", regionCode=region, maxResults=50)
+            if token:
+                params["pageToken"] = token
+            d = yt.get("videos", **params) or {}
+            for it in d.get("items", []):
+                sn = it.get("snippet", {})
+                texts.append(doc_text({"title": sn.get("title", ""), "tags": sn.get("tags") or []}))
+            token = d.get("nextPageToken")
+            if not token:
+                break
+    return texts
+
+
 # ---------- Idea 1 ----------
 
 def run_watchlist(yt: YouTube, lines, cache, s, now, errors, stats, docs_by_channel=None) -> list[dict]:
@@ -249,7 +270,8 @@ def run_watchlist(yt: YouTube, lines, cache, s, now, errors, stats, docs_by_chan
 
 # ---------- Idea 2 ----------
 
-def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, stats, niche=None) -> list[dict]:
+def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, stats, niche=None,
+                  background=None) -> list[dict]:
     after = iso(now - dt.timedelta(days=s["discovery_days"]))
     found: dict[str, str] = {}
     searches = 0
@@ -272,7 +294,7 @@ def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, sta
 
     all_vids = video_details(yt, list(found))
     if niche is not None:
-        niche.calibrate([doc_text(v) for v in all_vids])
+        niche.calibrate(background or [doc_text(v) for v in all_vids])
     vids = [v for v in all_vids if v["views"] >= s["discovery_min_views"]]
     chans = channel_info(yt, {v["channel_id"] for v in vids})
     small = {cid: c for cid, c in chans.items()

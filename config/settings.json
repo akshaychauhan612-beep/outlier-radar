@@ -17,5 +17,5 @@
   "dashboard_url": "",
   "keep_days_of_history": 60,
   "auto_keywords": 10,
-  "min_niche_match": 0.35
+  "min_niche_match": 0.15
 }
