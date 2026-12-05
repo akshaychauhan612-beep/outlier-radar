@@ -12,6 +12,7 @@ import time
 import requests
 
 from .common import chunks, iso, score_items
+from .niche import doc_text
 
 API = "https://www.googleapis.com/youtube/v3"
 COST = {"search": 100}
@@ -164,6 +165,8 @@ def video_details(yt: YouTube, ids) -> list[dict]:
                 "likes": int(st["likeCount"]) if "likeCount" in st else None,
                 "comments": int(st["commentCount"]) if "commentCount" in st else None,
                 "duration": iso_duration(it.get("contentDetails", {}).get("duration", "")),
+                "tags": sn.get("tags") or [],
+                "desc": (sn.get("description") or "")[:400],
             })
     return out
 
@@ -219,7 +222,7 @@ def to_item(v: dict, ch: dict, source: str, keyword: str | None = None) -> dict:
 
 # ---------- Idea 1 ----------
 
-def run_watchlist(yt: YouTube, lines, cache, s, now, errors, stats) -> list[dict]:
+def run_watchlist(yt: YouTube, lines, cache, s, now, errors, stats, docs_by_channel=None) -> list[dict]:
     ids = resolve_channel_ids(yt, lines, cache, errors)
     chans = channel_info(yt, ids)
     stats["yt_channels"] = len(chans)
@@ -236,6 +239,8 @@ def run_watchlist(yt: YouTube, lines, cache, s, now, errors, stats) -> list[dict
             errors.append(f"{ch['name']}: {e}")
             continue
         scanned += len(vids)
+        if docs_by_channel is not None:
+            docs_by_channel[cid] = vids
         items = [to_item(v, ch, "watchlist") for v in vids]
         results += score_items(items, now, s)
     stats["yt_videos_scanned"] = scanned
@@ -244,7 +249,7 @@ def run_watchlist(yt: YouTube, lines, cache, s, now, errors, stats) -> list[dict
 
 # ---------- Idea 2 ----------
 
-def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, stats) -> list[dict]:
+def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, stats, niche=None) -> list[dict]:
     after = iso(now - dt.timedelta(days=s["discovery_days"]))
     found: dict[str, str] = {}
     searches = 0
@@ -265,7 +270,10 @@ def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, sta
     stats["searches"] = searches
     stats["discovery_videos_seen"] = len(found)
 
-    vids = [v for v in video_details(yt, list(found)) if v["views"] >= s["discovery_min_views"]]
+    all_vids = video_details(yt, list(found))
+    if niche is not None:
+        niche.calibrate([doc_text(v) for v in all_vids])
+    vids = [v for v in all_vids if v["views"] >= s["discovery_min_views"]]
     chans = channel_info(yt, {v["channel_id"] for v in vids})
     small = {cid: c for cid, c in chans.items()
              if c["subs"] is not None and c["subs"] < s["small_creator_max_subs"] and cid not in skip_channels}
@@ -281,8 +289,12 @@ def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, sta
         except Exception as e:
             errors.append(f"{ch['name']}: {e}")
             continue
+        by_id = {v["id"]: v for v in history}
         items = [to_item(v, ch, "discovery", found.get(v["id"])) for v in history]
         for r in score_items(items, now, s):
             if r["id"] in cands and r["score"] >= s["store_min_score"]:
+                if niche is not None:
+                    r["match"] = niche.match(doc_text(by_id[r["id"]]))
+                    r["on_topic"] = r["match"] >= s.get("min_niche_match", 0.35)
                 results.append(r)
     return results

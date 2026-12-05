@@ -9,11 +9,13 @@
   "baseline_min_age_hours": 48,
   "baseline_floor": 100,
   "short_max_seconds": 180,
-  "max_searches_per_day": 30,
+  "max_searches_per_day": 40,
   "discovery_region": "",
   "instagram_api_version": "v24.0",
   "instagram_media_per_account": 40,
   "telegram_top_n": 8,
   "dashboard_url": "",
-  "keep_days_of_history": 60
+  "keep_days_of_history": 60,
+  "auto_keywords": 10,
+  "min_niche_match": 0.35
 }

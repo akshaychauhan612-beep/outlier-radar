@@ -94,6 +94,8 @@ button,input,select{font:inherit;color:inherit}
 .by .who{color:var(--ink);font-weight:500}
 .chip{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
 .chip.small{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.chip.match{border-color:var(--line);color:var(--ink)}
+.niche-terms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ruler{position:relative;height:22px}
 .ruler-bg{position:absolute;inset:8px 0;border-radius:3px;background:var(--line-soft);transition:background .15s}
 .ruler .gl{position:absolute;top:4px;bottom:4px;width:1px;background:var(--line)}
@@ -187,6 +189,11 @@ button,input,select{font:inherit;color:inherit}
           <button data-v="all">All</button><button data-v="long">Videos</button><button data-v="short">Shorts</button><button data-v="reel">Reels</button>
         </div>
       </div>
+      <div class="group">Topic
+        <div class="seg" id="f-topic">
+          <button data-v="on">Your niche</button><button data-v="all">Everything</button>
+        </div>
+      </div>
       <div class="group">
         <label for="f-sort">Sort</label>
         <select class="sort" id="f-sort">
@@ -195,6 +202,7 @@ button,input,select{font:inherit;color:inherit}
           <option value="per_hour">Fastest (views per hour)</option>
           <option value="gain">Most gained since last run</option>
           <option value="new">Newest</option>
+          <option value="match">Closest to your niche</option>
         </select>
       </div>
       <input class="search" id="f-q" type="search" placeholder="Search title, creator or keyword" aria-label="Search">
@@ -211,7 +219,7 @@ button,input,select{font:inherit;color:inherit}
 (() => {
   const $ = s => document.querySelector(s);
   const AXIS_MAX = 300, TICKS = [1, 3, 5, 10, 30, 100, 300];
-  const state = { tab: "all", min: 5, days: 4, fmt: "all", sort: "score", q: "" };
+  const state = { tab: "all", min: 5, days: 4, fmt: "all", sort: "score", q: "", topic: "on" };
   let report = null, index = null;
 
   // ---------- helpers ----------
@@ -258,13 +266,14 @@ button,input,select{font:inherit;color:inherit}
   }
 
   // ---------- filtering ----------
+  const topicOk = i => state.topic === "all" || i.on_topic !== false;
   const inTab = (i, tab) => tab === "all" || (tab === "watch" && i.platform === "youtube" && i.source === "watchlist") ||
     (tab === "small" && i.source === "discovery") || (tab === "ig" && i.platform === "instagram");
   function filtered() {
     if (!report) return [];
     const q = state.q.trim().toLowerCase();
     let list = report.items.filter(i =>
-      inTab(i, state.tab) && i.score >= state.min && i.age_hours <= state.days * 24 &&
+      inTab(i, state.tab) && topicOk(i) && i.score >= state.min && i.age_hours <= state.days * 24 &&
       (state.fmt === "all" || i.format === state.fmt) &&
       (!q || [i.title, i.creator?.name, i.creator?.handle, i.keyword].join(" ").toLowerCase().includes(q)));
     const key = state.sort;
@@ -291,7 +300,7 @@ button,input,select{font:inherit;color:inherit}
   }
 
   function renderHero() {
-    const pool = report.items.filter(i => inTab(i, state.tab) && i.age_hours <= state.days * 24);
+    const pool = report.items.filter(i => inTab(i, state.tab) && topicOk(i) && i.age_hours <= state.days * 24);
     const ten = pool.filter(i => i.score >= 10).length, five = pool.filter(i => i.score >= 5).length;
     const small = pool.filter(i => i.source === "discovery" && i.score >= 5).length;
     const d = state.days === 1 ? "the last day" : `the last ${state.days} days`;
@@ -306,7 +315,7 @@ button,input,select{font:inherit;color:inherit}
 
   function renderTabs() {
     const tabs = [["all", "Everything"], ["watch", "Your YouTube creators"], ["small", "Small creators blowing up"], ["ig", "Instagram"]];
-    const count = k => report.items.filter(i => inTab(i, k) && i.score >= state.min && i.age_hours <= state.days * 24).length;
+    const count = k => report.items.filter(i => inTab(i, k) && topicOk(i) && i.score >= state.min && i.age_hours <= state.days * 24).length;
     $("#tabs").innerHTML = tabs.map(([k, l]) => `<button class="tab" role="tab" data-k="${k}" aria-selected="${state.tab === k}">${l}<span class="n">${count(k)}</span></button>`).join("");
     $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { state.tab = b.dataset.k; render(); });
   }
@@ -341,7 +350,7 @@ button,input,select{font:inherit;color:inherit}
       return;
     }
     if (!list.length) {
-      main.innerHTML = `<div class="empty"><h2>Nothing matches these filters</h2><p>Try a lower multiplier, a longer time window or a different format.</p></div>`;
+      main.innerHTML = `<div class="empty"><h2>Nothing matches these filters</h2><p>Try a lower multiplier, a longer time window, a different format${state.topic === "on" ? ", or set Topic to Everything" : ""}.</p></div>`;
       return;
     }
     const ticks = TICKS.map(t => `<span style="left:${pos(t) * 100}%">${t}x</span>`).join("");
@@ -370,7 +379,8 @@ button,input,select{font:inherit;color:inherit}
         <div class="meta">
           <div class="title">${esc(i.title)}</div>
           <div class="by"><span class="who">${esc(c.name)}</span>${subs ? `<span>${subs}</span>` : ""}<span>${ago(i.age_hours)}</span>
-            ${i.source === "discovery" ? `<span class="chip small">Small creator${i.keyword ? `, found via “${esc(i.keyword)}”` : ""}</span>` : ""}</div>
+            ${i.source === "discovery" ? `<span class="chip small">Small creator${i.keyword ? `, found via “${esc(i.keyword)}”` : ""}</span>` : ""}
+            ${i.match != null ? `<span class="chip${i.on_topic === false ? "" : " match"}" title="How close this is to the topics your creators cover">${Math.round(i.match * 100)}% niche match</span>` : ""}</div>
         </div>
       </div>
       <div class="ruler" aria-hidden="true"><div class="ruler-bg"></div>${grid}
@@ -392,22 +402,26 @@ button,input,select{font:inherit;color:inherit}
     const errs = report.errors || [];
     $("#notes").innerHTML = `<div><h3>About this run</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
       <p style="margin-top:12px">“Normal” is the median of the creator's last ${report.settings?.baseline_videos || 20} posts of the same format that are at least two days old. Shorts are compared with Shorts, long videos with long videos.</p></div>
-      <div><h3>${errs.length ? "Needs a look" : "No problems"}</h3>${errs.length ? `<ul>${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "<p>Every source was read without errors.</p>"}</div>`;
+      <div>${s.auto_keywords?.length || s.niche_terms?.length ? `<h3>Your niche, learned from your creators</h3>
+        ${s.auto_keywords?.length ? `<p style="margin:0">Extra searches added today: ${s.auto_keywords.map(esc).join(", ")}.</p>` : ""}
+        ${s.niche_terms?.length ? `<div class="niche-terms">${s.niche_terms.slice(0, 24).map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}
+        ${s.off_topic_hidden ? `<p>${s.off_topic_hidden} small-creator finds didn't match these topics and are hidden. Set Topic to Everything to see them.</p>` : ""}` : ""}
+      <h3 style="margin-top:18px">${errs.length ? "Needs a look" : "No problems"}</h3>${errs.length ? `<ul>${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "<p>Every source was read without errors.</p>"}</div>`;
   }
 
   // ---------- controls ----------
   function syncControls() {
-    for (const [id, key] of [["#f-min", "min"], ["#f-days", "days"], ["#f-fmt", "fmt"]])
+    for (const [id, key] of [["#f-min", "min"], ["#f-days", "days"], ["#f-fmt", "fmt"], ["#f-topic", "topic"]])
       $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(state[key]))));
     $("#f-sort").value = state.sort;
   }
   function wireControls() {
-    for (const [id, key, num] of [["#f-min", "min", 1], ["#f-days", "days", 1], ["#f-fmt", "fmt", 0]])
+    for (const [id, key, num] of [["#f-min", "min", 1], ["#f-days", "days", 1], ["#f-fmt", "fmt", 0], ["#f-topic", "topic", 0]])
       $(id).querySelectorAll("button").forEach(b => b.onclick = () => { state[key] = num ? +b.dataset.v : b.dataset.v; save(); render(); });
     $("#f-sort").onchange = e => { state.sort = e.target.value; save(); render(); };
     let t; $("#f-q").oninput = e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; renderList(); renderSpread(); }, 120); };
   }
-  function save() { try { localStorage.setItem("radar-filters", JSON.stringify({ min: state.min, days: state.days, fmt: state.fmt, sort: state.sort })); } catch (e) {} }
+  function save() { try { localStorage.setItem("radar-filters", JSON.stringify({ min: state.min, days: state.days, fmt: state.fmt, sort: state.sort, topic: state.topic })); } catch (e) {} }
   try { Object.assign(state, JSON.parse(localStorage.getItem("radar-filters") || "{}")); } catch (e) {}
 
   init();

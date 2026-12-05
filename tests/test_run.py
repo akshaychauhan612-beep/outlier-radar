@@ -73,7 +73,7 @@ def run(demo_out: str | None = None):
     assert top["creator"]["name"] == "Quiet Render" and top["score"] > 100, top["score"]
     assert any("doesnotexist" in e for e in rep["errors"])
     assert any("not a link" in e for e in rep["errors"])
-    assert rep["stats"]["yt_quota_used"] < 1500, rep["stats"]
+    assert rep["stats"]["yt_quota_used"] < 5000, rep["stats"]
 
     # second run next day -> gain computed, archive + index kept
     import datetime as dt

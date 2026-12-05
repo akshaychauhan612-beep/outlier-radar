@@ -9,6 +9,7 @@ import os
 import sys
 
 from . import instagram, notify, youtube
+from .niche import Niche
 from .common import CONFIG, DATA, IST, iso, load_json, read_lines, save_json, utcnow
 
 
@@ -30,13 +31,22 @@ def main(session=None, now=None) -> int:
         watch_ids: set[str] = set()
         try:
             lines = read_lines(CONFIG / "youtube_watchlist.txt")
-            wl = youtube.run_watchlist(yt, lines, cache, s, now, errors, stats)
+            docs: dict = {}
+            wl = youtube.run_watchlist(yt, lines, cache, s, now, errors, stats, docs_by_channel=docs)
             items += wl
             watch_ids = set(cache.values())  # channels you already follow aren't 'discoveries'
             ran_any = True
-            kws = read_lines(CONFIG / "keywords.txt")
+            manual = read_lines(CONFIG / "keywords.txt")
+            niche = Niche(docs) if docs else None
+            auto = niche.keywords(s.get("auto_keywords", 10), manual) if niche else []
+            stats["auto_keywords"] = auto
+            kws = manual + auto
             if kws:
-                items += youtube.run_discovery(yt, kws, watch_ids, s, now, errors, stats)
+                items += youtube.run_discovery(yt, kws, watch_ids, s, now, errors, stats, niche=niche)
+            if niche:
+                stats["niche_terms"] = niche.top_terms(30)
+                disc = [i for i in items if i["source"] == "discovery"]
+                stats["off_topic_hidden"] = sum(1 for i in disc if i.get("on_topic") is False)
         except youtube.QuotaExceeded as e:
             errors.append(f"{e}. Results so far were kept; it resets daily around 1 PM IST.")
             ran_any = True
