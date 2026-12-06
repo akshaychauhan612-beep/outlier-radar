@@ -39,6 +39,11 @@ course courses community member members discord patreon newsletter sponsor spons
 
 """.split())
 
+# Words your niche uses but so does half the internet. They still count, but on their own
+# they're not enough: a video also needs one specific signal (claude, capcut, after effects...).
+GENERIC = set("""ai edit edits editing editor editors video videos tutorial tutorials tool tools money model models
+trending new create creator creators content ia ki""".split())
+
 WORD = re.compile(r"[a-z0-9#ऀ-ॿঀ-৿਀-૿஀-௿ఀ-౿ಀ-೿ഀ-ൿ'.+]+")
 URL = re.compile(r"https?://\S+|www\.\S+|\S+@\S+")
 
@@ -156,9 +161,20 @@ class Niche:
         vals = [self.weights[t] for t in tset if self.weights.get(t, 0) > 0]
         return sum(vals) / math.sqrt(len(tset) + 3)
 
+    def specific(self, tset: set[str]) -> float:
+        """Strongest niche word in the video that isn't a generic one like 'ai' or 'edit'."""
+        vals = [self.weights[t] for t in tset
+                if self.weights.get(t, 0) > 0 and not all(p in GENERIC for p in t.split())]
+        return max(vals or [0.0])
+
     def match(self, text: str) -> float:
-        """0-1. 0 = shares nothing distinctive with your creators; ~0.6 = like a typical video of theirs."""
-        return round(1 - math.exp(-self._raw(terms(text)) / self.k), 3)
+        """0-1. 0 = shares nothing distinctive with your creators; ~0.6 = like a typical video of theirs.
+        Videos whose only overlap is generic words ('real or ai? #edit') are scaled down hard."""
+        ts = terms(text)
+        m = 1 - math.exp(-self._raw(ts) / self.k)
+        if self.specific(ts) < 1.0:
+            m *= 0.3
+        return round(m, 3)
 
     def background(self) -> dict:
         """Word counts of today's random results, saved for choosing tomorrow's keywords."""

@@ -315,6 +315,7 @@ def run_discovery(yt: YouTube, keywords, skip_channels: set, s, now, errors, sta
         items = [to_item(v, ch, "discovery", found.get(v["id"])) for v in history]
         for r in score_items(items, now, s):
             if r["id"] in cands and r["score"] >= s["store_min_score"]:
+                r["tags"] = (by_id[r["id"]].get("tags") or [])[:12]   # kept for tuning the niche check
                 if niche is not None:
                     r["match"] = niche.match(doc_text(by_id[r["id"]]))
                     r["on_topic"] = r["match"] >= s.get("min_niche_match", 0.35)

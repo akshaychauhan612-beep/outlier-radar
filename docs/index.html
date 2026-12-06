@@ -401,7 +401,7 @@ button,input,select{font:inherit;color:inherit}
     ].filter(f => f[1] !== undefined);
     const errs = report.errors || [];
     $("#notes").innerHTML = `<div><h3>About this run</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-      <p style="margin-top:12px">“Niche match” compares a video's title and tags with what your own creators post. Around 60% means it reads like one of their videos; under 15% is treated as off-topic.</p>
+      <p style="margin-top:12px">“Niche match” compares a video's title and tags with what your own creators post. Around 60% means it reads like one of their videos; under 25% is treated as off-topic. A video also needs one specific signal (like Claude, CapCut or After Effects), not just “AI” or “edit”.</p>
       <p>“Normal” is the median of the creator's last ${report.settings?.baseline_videos || 20} posts of the same format that are at least two days old. Shorts are compared with Shorts, long videos with long videos.</p></div>
       <div>${s.auto_keywords?.length || s.niche_terms?.length ? `<h3>Your niche, learned from your creators</h3>
         ${s.auto_keywords?.length ? `<p style="margin:0">Extra searches added today: ${s.auto_keywords.map(esc).join(", ")}.</p>` : ""}
